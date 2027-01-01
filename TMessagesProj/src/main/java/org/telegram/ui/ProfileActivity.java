@@ -19209,7 +19209,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private void showAktivedUserInfoDialog() {
         if (getParentActivity() == null) return;
-        TLRPC.User u = (userInfo != null && userInfo.user != null) ? userInfo.user : getMessagesController().getUser(userId);
+        var u = (userInfo != null && userInfo.user != null) ? userInfo.user : getMessagesController().getUser(userId);
         if (u == null) return;
 
         android.content.SharedPreferences sp = getParentActivity().getSharedPreferences("aktivedgram_prefs", android.content.Context.MODE_PRIVATE);
@@ -19227,7 +19227,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             histSet.add("@" + u.username);
         }
         if (u.usernames != null) {
-            for (TLRPC.TL_username tu : u.usernames) {
+            for (var tu : u.usernames) {
                 if (tu != null && tu.username != null && !tu.username.isEmpty()) {
                     String tag = "@" + tu.username;
                     if (!currentNames.toString().contains(tag)) {
