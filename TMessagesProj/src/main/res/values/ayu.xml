@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-  <string name="AyuPreferences">AyuGram Preferences</string>
+  <string name="AyuPreferences">AktivedGram Preferences</string>
   <string name="AyuPreferencesInfo">Ghost Mode, Spy, Filters</string>
   <string name="DocsText">Documentation</string>
   <string name="CategoryGeneral">General</string>
