@@ -259,7 +259,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 + "Lokal Premium: " + (AyuConfig.getLocalPremium() ? "YOQILGAN" : "O'CHIQ") + "\n"
                 + "Versiya: AktivedGram v13.5.0\n"
                 + "Paket: com.aktivedgram.app\n"
-                + "Android: " + Build.VERSION.RELEASE + " (SDK " + Build.SDK_INT + ")\n"
+                + "Android: " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")\n"
                 + "Qurilma: " + Build.MANUFACTURER + " " + Build.MODEL + "\n"
                 + "RAM (bo'sh / jami): " + freeMb + " MB / " + totalMb + " MB\n"
                 + "Faol Aktived prefs: " + enabledCount + " ta";
