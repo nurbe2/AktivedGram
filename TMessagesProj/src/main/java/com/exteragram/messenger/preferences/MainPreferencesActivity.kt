@@ -65,7 +65,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     private lateinit var headerSettingsCell: HeaderSettingsCell
     private var communityRequested = false
 
-    override fun getTitle(): String = getString(R.string.Preferences)
+    override fun getTitle(): String = "AktivedGram Sozlamalari"
     override fun needHideTitle(): Boolean = true
 
     override fun onFragmentCreate(): Boolean {
@@ -97,20 +97,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
         items.add(UItem.asShadow())
 
-        items.add(UItem.asHeader(getString(R.string.Links)))
-        val community = findCommunity()
-        val linkedPeers = community?.let { messagesController.getChatFull(it.id)?.linked_peers }
-        val chat = community ?: findChannel()
-        val title = chat?.title ?: getString(R.string.exteraAppName)
-        val subtitle = if (linkedPeers.isNullOrEmpty()) "@$CHANNEL_USERNAME · @$FORUM_USERNAME" else formatPluralString("CommunityWithChats", linkedPeers.size)
-        items.add(
-            CommunityCardCell.Factory.of(PreferenceItem.COMMUNITY.id, chat, title, subtitle)
-                .setLinkAlias("community", this)
-                .setLinkAlias("channel", this)
-                .setLinkAlias("chat", this)
-        )
-        items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
-        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
+        items.add(UItem.asHeader("Rasmiy havola"))
+        items.add(uButton(PreferenceItem.CHANNEL, "AktivedGram kanali", R.drawable.msg_channel, "@aktivedgram", showDivider = false, linkAlias = "channel"))
         items.add(UItem.asShadow())
     }
 
@@ -124,7 +112,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
-            PreferenceItem.CHANNEL -> showNoticeBeforeOpeningChat(CHANNEL_USERNAME)
+            PreferenceItem.CHANNEL -> Browser.openUrl(parentActivity, "https://t.me/aktivedgram")
             PreferenceItem.FORUM -> showNoticeBeforeOpeningChat(FORUM_USERNAME)
             PreferenceItem.COMMUNITY -> {
                 val openCommunity = Runnable {
