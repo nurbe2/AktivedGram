@@ -14,6 +14,7 @@ package com.radolyn.ayugram.preferences
 
 import android.content.Context
 import android.view.View
+import com.aktivedgram.app.preferences.AktivedFunctionsActivity
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import org.telegram.messenger.AndroidUtilities
@@ -30,6 +31,7 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
 
     private enum class PreferenceItem {
         HEADER_CELL,
+        AKTIVED_FUNCTIONS,
         GHOST_MODE_CATEGORY,
         SPY_CATEGORY,
         FILTERS_CATEGORY,
@@ -58,6 +60,7 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asCustomShadow(headerSettingsCell, 198).setId(PreferenceItem.HEADER_CELL.id))
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
+        items.add(uButton(PreferenceItem.AKTIVED_FUNCTIONS, "Aktived Functions", R.drawable.msg_fave, linkAlias = "aktivedFunctions"))
         items.add(uButton(PreferenceItem.GHOST_MODE_CATEGORY, getString(R.string.CategoryGhostMode), R.drawable.ayu_ghost, linkAlias = "ghostMode"))
         items.add(uButton(PreferenceItem.SPY_CATEGORY, getString(R.string.CategorySpy), R.drawable.msg_bots, linkAlias = "spy"))
         items.add(uButton(PreferenceItem.FILTERS_CATEGORY, getString(R.string.CategoryFilters), R.drawable.menu_tag_filter, linkAlias = "filters"))
@@ -65,7 +68,7 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
-        items.add(uButton(PreferenceItem.CHANNEL, getString(R.string.ProfileChannel), R.drawable.msg_channel, "@ayugram", searchable = false))
+        items.add(uButton(PreferenceItem.CHANNEL, getString(R.string.ProfileChannel), R.drawable.msg_channel, "@aktivedgram", searchable = false))
         items.add(uButton(PreferenceItem.CHAT, getString(R.string.SearchAllChatsShort), R.drawable.msg_groups, "@ayugramchat", searchable = false))
         items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", searchable = false))
         items.add(uButton(PreferenceItem.DOCS, getString(R.string.DocsText), R.drawable.msg_language, "ayugram.one", showDivider = false, searchable = false))
@@ -76,11 +79,12 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
         val clickedItem = PreferenceItem.entries[item.id - 1]
         when (clickedItem) {
             PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
+            PreferenceItem.AKTIVED_FUNCTIONS -> presentFragment(AktivedFunctionsActivity())
             PreferenceItem.GHOST_MODE_CATEGORY -> presentFragment(GhostModePreferencesActivity())
             PreferenceItem.SPY_CATEGORY -> presentFragment(SpyPreferencesActivity())
             PreferenceItem.FILTERS_CATEGORY -> presentFragment(FiltersPreferencesActivity())
             PreferenceItem.CUSTOMIZATION_CATEGORY -> presentFragment(CustomizationPreferencesActivity())
-            PreferenceItem.CHANNEL -> messagesController.openByUserName("ayugram", this, 1)
+            PreferenceItem.CHANNEL -> messagesController.openByUserName("aktivedgram", this, 1)
             PreferenceItem.CHAT -> messagesController.openByUserName("ayugramchat", this, 1)
             PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://translate.ayugram.one")
             PreferenceItem.DOCS -> Browser.openUrl(parentActivity, "https://docs.ayugram.one")
