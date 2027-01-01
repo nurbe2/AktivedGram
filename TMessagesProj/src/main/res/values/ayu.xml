@@ -78,7 +78,7 @@ Avoid using on unreliable networks.</string>
   <string name="ExportDatabaseButton">Export Database</string>
   <string name="ImportDatabaseButton">Import Database</string>
   <string name="QoLTogglesHeader">Useful features</string>
-  <string name="KeepAliveService">AyuGram Push Service</string>
+  <string name="KeepAliveService">AktivedGram Push Service</string>
   <string name="KeepAliveServiceNote">We recommend migrating to **FCM** version.</string>
   <string name="DisableAds">Disable Ads</string>
   <string name="DisableStories">Disable Stories</string>
@@ -155,7 +155,7 @@ Avoid using on unreliable networks.</string>
   <string name="SettingsBiggerWindow">Bigger Window</string>
   <string name="SettingsIncreaseWebviewHeight">Increase Content Height</string>
   <string name="SettingsIncreaseWebviewWidth">Increase Content Width</string>
-  <string name="ExportDataTitle">Export AyuGram Database?</string>
+  <string name="ExportDataTitle">Export AktivedGram Database?</string>
   <string name="ExportDataDescription">Pick a compatibility version, then choose where to save the exported database.</string>
   <string name="ExportDataConfirm">Choose location</string>
   <string name="ExportDataCancel">No, close window</string>
@@ -163,7 +163,7 @@ Avoid using on unreliable networks.</string>
   <string name="ExportDataFailure">Failed to export database.</string>
   <string name="ExportDataCompatHeader">Compatibility version</string>
   <string name="ImportDataNotFound">No database to import.</string>
-  <string name="ImportDataTitle">Import AyuGram Database?</string>
+  <string name="ImportDataTitle">Import AktivedGram Database?</string>
   <string name="ImportDataDescription">Choose how to import, then pick a database file.</string>
   <string name="ImportDataConfirm">Choose file</string>
   <string name="ImportDataCancel">No, close window</string>
@@ -268,10 +268,10 @@ Avoid using on unreliable networks.</string>
   <string name="FiltersClearPopupActionText">Clear</string>
   <string name="FiltersClearPopupAltActionText">Clear unknown</string>
   <string name="AppIconHeader">App Icon</string>
-  <string name="IconFamilyAyuGram">AyuGram</string>
+  <string name="IconFamilyAyuGram">AktivedGram</string>
   <string name="IconFamilyExteraGram">exteraGram</string>
   <string name="IconDefault">Default</string>
-  <string name="IconAlternative">AyuGram Alt</string>
+  <string name="IconAlternative">AktivedGram Alt</string>
   <string name="IconDiscord">Discord</string>
   <string name="IconSpotify">Spotify</string>
   <string name="IconExtera">extera</string>
@@ -281,8 +281,8 @@ Avoid using on unreliable networks.</string>
   <string name="IconAyuTyan">AyuTyan</string>
   <string name="WALMode">Enable WAL mode</string>
   <string name="PushNotificationCount">FCM notifications received</string>
-  <string name="AyuAttachments">AyuGram Attachments Folder</string>
-  <string name="AyuDatabase">AyuGram Messages Database</string>
+  <string name="AyuAttachments">AktivedGram Attachments Folder</string>
+  <string name="AyuDatabase">AktivedGram Messages Database</string>
   <string name="TelegramCacheDatabase">Telegram Messages Database</string>
   <string name="ConfirmationsTitle">Send Confirmations</string>
   <string name="StickerConfirmation">Stickers</string>
@@ -362,9 +362,9 @@ Avoid using on unreliable networks.</string>
   <string name="SuggestGhostModeStoryText">Do you want to enable **Ghost Mode** before viewing the story?</string>
   <string name="SuggestGhostModeStoryActionTextYes">Yes</string>
   <string name="SuggestGhostModeStoryActionTextNo">No</string>
-  <string name="FirstLaunchAlert">AyuGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.</string>
+  <string name="FirstLaunchAlert">AktivedGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.</string>
   <string name="LocalPremiumAlert">With local Telegram Premium, you won\'t get increased limits or be able to send animated emojis. Other users won\'t see your premium emoji and quote color.</string>
-  <string name="ExteraChatsAlert">Don\'t ask questions related to **AyuGram** in **exteraGram** chats. If you need help, ask in the official **AyuGram** chat.</string>
+  <string name="ExteraChatsAlert">Don\'t ask questions related to **AktivedGram** in **exteraGram** chats. If you need help, ask in the official **AktivedGram** chat.</string>
   <string name="HideNextViewsDescriptionAyu">Hide my views forever, until Ghost Mode is disabled.</string>
   <string name="EnableGhostModeStories">Enable Ghost Mode</string>
   <string name="GhostModeIsActive">Ghost Mode is Active</string>
@@ -433,10 +433,10 @@ You may use it for a rate-limited translator and some **local** Telegram Premium
   <string name="DonateInfoV1">Buy us a coffee or keep our update server running.</string>
   <string name="DonateInfoV2">Buy us a coffee or keep our update server running. Write to **%1$s** after **donation**.</string>
   <string name="DeveloperPopup">**{item}** is a member of the **exteraGram** development team.</string>
-  <string name="SupporterPopup">**{item}** supported the development of **exteraGram** or **AyuGram** and received an unique badge.</string>
-  <string name="OfficialResourcePopup">**{item}** is the official resource of **exteraGram** or **AyuGram**.</string>
+  <string name="SupporterPopup">**{item}** supported the development of **exteraGram** or **AktivedGram** and received an unique badge.</string>
+  <string name="OfficialResourcePopup">**{item}** is the official resource of **exteraGram** or **AktivedGram**.</string>
   <string name="SessionInfoOfficialApp">Official app</string>
-  <string name="SettingsWatermark">AyuGram is developed and maintained by Radolyn Labs.</string>
+  <string name="SettingsWatermark">AktivedGram — tez, zamonaviy va xavfsiz Telegram mijoz.</string>
   <string name="SettingsDescription">Just an exteraGram based client with ToS-breaking features in mind.</string>
   <string name="SecretMessageTecno">Tecno phones are the best.</string>
   <string name="SecretMessageXiaomiSuccess">You\'re using a good phone.</string>
@@ -450,11 +450,11 @@ You may use it for a rate-limited translator and some **local** Telegram Premium
   <string name="LoginCompat">Compatibility mode</string>
   <string name="LoginCompatInfo">May help you sign in if you\'re having issues. Don\'t enable it unless you need to.</string>
   <string name="LoginCompatFailed">Compatibility mode didn\'t work</string>
-  <string name="IntroAbout">Welcome to the AyuGram Desktop.
+  <string name="IntroAbout">Welcome to AktivedGram.
 Make Telegram your own.</string>
   <string name="AboutText1">ToS breaking Telegram client based on {api_link}.</string>
-  <string name="UpdateAyuGram">Update AyuGram</string>
+  <string name="UpdateAyuGram">Update AktivedGram</string>
   <string name="UtilityRestartRequired">The app will close in 5 seconds.</string>
   <string name="GesturesInfo">Double-tap and swipe actions on messages</string>
-  <string name="CustomizationOtherSectionsInfo">You can find more AyuGram features in the sections above.</string>
+  <string name="CustomizationOtherSectionsInfo">You can find more AktivedGram features in the sections above.</string>
 </resources>
