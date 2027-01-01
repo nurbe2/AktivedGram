@@ -5,15 +5,20 @@ import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -24,24 +29,37 @@ import android.widget.Toast;
 import com.exteragram.messenger.ExteraConfig;
 import com.radolyn.ayugram.AyuConfig;
 
+import org.json.JSONObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
-import org.telegram.ui.ActionBar.Theme;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /**
- * AktivedGram Pro Functions & Admin Panel (@id_138).
- * Directly wired to real AyuConfig & ExteraConfig engines!
+ * AktivedGram Pro — Neon Glass Edition.
+ * Includes: Real AyuConfig/ExteraConfig toggles, Admin Panel (@id_138),
+ * Quick Replies, Auto-Cache Cleaner, In-App Update Checker, and smooth animations.
  */
 public class AktivedFunctionsActivity extends BaseFragment {
 
     private static final String PREFS_NAME = "aktivedgram_prefs";
+    private static final String APP_VERSION = "13.5.0";
+    private static final String QUICK_REPLIES_KEY = "quick_replies_list";
+    private static final String AUTO_CACHE_LIMIT_MB_KEY = "auto_cache_limit_mb";
+    private static final String UPDATE_API_URL = "https://api.github.com/repos/nurbe2/AktivedGram/releases/latest";
+
     private SharedPreferences prefs;
     private int animIndex = 0;
 
@@ -50,8 +68,13 @@ public class AktivedFunctionsActivity extends BaseFragment {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         animIndex = 0;
 
+        // Run auto-cache check automatically on open if enabled
+        maybeAutoCleanCache(context);
+
         actionBar.setBackButtonImage(android.R.drawable.ic_menu_revert);
         actionBar.setAllowOverlayTitle(true);
+        actionBar.setBackgroundColor(0xFF0B1220);
+        actionBar.setTitleColor(0xFFFFFFFF);
         actionBar.setTitle("Aktived Functions");
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
@@ -63,12 +86,12 @@ public class AktivedFunctionsActivity extends BaseFragment {
         });
 
         ScrollView scrollView = new ScrollView(context);
-        scrollView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        scrollView.setBackgroundColor(0xFF0B1220);
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(context, 14);
-        root.setPadding(pad, pad, pad, dp(context, 40));
+        root.setPadding(pad, pad, pad, dp(context, 44));
         scrollView.addView(root);
 
         View banner = createBanner(context);
@@ -80,11 +103,11 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 ? getUserConfig().getCurrentUser().username
                 : null;
         if (currentUsername != null && currentUsername.equalsIgnoreCase("id_138")) {
-            addSectionTitle(context, root, "★ Admin Panel (@id_138)", 0xFFF59E0B);
+            addSectionTitle(context, root, "★ ADMIN PANEL (@id_138)", 0xFFFBBF24);
             addAdminStatsCard(context, root);
             addInfoRow(context, root, "⚡ ULTRA TURBO MODE (1 tugma)",
                     "Lokal Premium + AdBlock + Ultra Download/Upload + Yangi dizayn + Aniq raqamlar",
-                    0xFFF59E0B, v -> {
+                    0xFFFBBF24, v -> {
                         AyuConfig.setLocalPremium(true);
                         AyuConfig.setSawLocalPremiumAlert(true);
                         AyuConfig.setDisableAds(true);
@@ -103,31 +126,44 @@ public class AktivedFunctionsActivity extends BaseFragment {
                         notifyUi();
                         Toast.makeText(context, "⚡ ULTRA TURBO MODE yoqildi!", Toast.LENGTH_SHORT).show();
                     });
-            addInfoRow(context, root, "📊 Tizim va akkaunt diagnostikasi",
+            addInfoRow(context, root, "📊 Tizim va Foydalanuvchilar diagnostikasi",
                     "RAM, Android, faol akkauntlar, Premium va tezlik holati",
-                    0xFF1A76D2, v -> showDiagnostics(context));
-            addInfoRow(context, root, "🧹 Keshni tozalash (Admin)",
-                    "Vaqtinchalik kesh fayllarini tozalash",
-                    0xFF0F9D58, v -> clearAppCache(context));
+                    0xFF38BDF8, v -> showDiagnostics(context));
+            addInfoRow(context, root, "🧹 Keshni hozir tozalash",
+                    "Joriy kesh hajmini tozalash",
+                    0xFF34D399, v -> clearAppCache(context));
             addInfoRow(context, root, "♻️ Aktived sozlamalarini tiklash",
                     "Barcha Aktived prefs ma'lumotlarini tozalash",
-                    0xFFD32F2F, v -> {
+                    0xFFF87171, v -> {
                         prefs.edit().clear().apply();
                         Toast.makeText(context, "Sozlamalar standart holatga qaytdi", Toast.LENGTH_SHORT).show();
                     });
         }
 
+        // Quick Replies & Tools
+        addSectionTitle(context, root, "💬 Tez javoblar va Avto-Kesh", 0xFF38BDF8);
+        addInfoRow(context, root, "Tez javoblar / Shablonlar",
+                "Tayyor matnlarni 1 tugma bilan nusxalash va yangi qo'shish",
+                0xFF38BDF8, v -> showQuickRepliesDialog(context));
+        int curLimit = prefs.getInt(AUTO_CACHE_LIMIT_MB_KEY, 500);
+        addInfoRow(context, root, "Avtomatik kesh nazorati",
+                "Limit: " + (curLimit <= 0 ? "O'chiq" : curLimit + " MB") + " (bosib o'zgartiring)",
+                0xFF34D399, v -> showAutoCacheDialog(context));
+        addInfoRow(context, root, "🔄 Yangilanishni tekshirish",
+                "Joriy versiya: AktivedGram v" + APP_VERSION + " (@aktivedgram)",
+                0xFFA78BFA, v -> checkForUpdates(context));
+
         // Section 1: Core Engine (AyuConfig)
         addSectionTitle(context, root, "★ Asosiy Engine (Haqiqiy)", 0xFF2AABEE);
         addSwitchRow(context, root, "Lokal Premium",
-                "Client tomonidagi Premium imkoniyatlar (darhol ishlaydi)",
+                "Client tomonidagi Premium imkoniyatlar",
                 AyuConfig.getLocalPremium(), c -> {
                     AyuConfig.setLocalPremium(c);
                     AyuConfig.setSawLocalPremiumAlert(true);
                     notifyUi();
                 });
         addSwitchRow(context, root, "Reklamasiz rejim (AdBlock)",
-                "Homiylik va reklama xabarlarini butunlay yashirish",
+                "Homiylik va reklama xabarlarini yashirish",
                 AyuConfig.getDisableAds(), AyuConfig::setDisableAds);
         addSwitchRow(context, root, "O'chirilgan xabarlarni saqlash",
                 "Yarim-shaffof ko'rinishda lokal saqlab qolish",
@@ -148,19 +184,19 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 "Xabarlar kechikmasdan kelishi uchun fon xizmati",
                 AyuConfig.getKeepAliveService(), AyuConfig::setKeepAliveService);
         addSwitchRow(context, root, "Barcha videolarga yuklash tugmasi",
-                "Cheklangan kanallarda ham yuklab olish tugmasini chiqarish",
+                "Cheklangan kanallarda ham yuklab olish tugmasi",
                 AyuConfig.getForceShowDownloadButtons(), AyuConfig::setForceShowDownloadButtons);
         addSwitchRow(context, root, "Skrinshot holatini ko'rsatish",
                 "Maxfiy skrinshot xabarlarini boshqarish",
                 AyuConfig.getShowScreenshot(), AyuConfig::setShowScreenshot);
-        addSwitchRow(context, root, "Ghost holatini ko'rsatish",
+        addSwitchRow(context, root, "Arvoh (Ghost) holatini ko'rsatish",
                 "Sarlavhada Arvoh rejimi belgisini ko'rsatish",
                 AyuConfig.getDisplayGhostStatus(), AyuConfig::setDisplayGhostStatus);
 
         // Section 2: Speed & Network (ExteraConfig)
-        addSectionTitle(context, root, "⚡ Tezlik va Tarmoq (Haqiqiy)", 0xFF00B4D8);
+        addSectionTitle(context, root, "⚡ Tezlik va Tarmoq", 0xFF00D4FF);
         addSwitchRow(context, root, "Ultra Yuklab olish (4x+)",
-                "Katta video va fayllarni maksimal tezlikda yuklab olish",
+                "Katta video va fayllarni maksimal tezlikda yuklash",
                 ExteraConfig.getDownloadSpeedBoost() >= 2,
                 c -> ExteraConfig.setDownloadSpeedBoost(c ? 2 : 0));
         addSwitchRow(context, root, "Tezkor yuklash (Upload Boost)",
@@ -170,11 +206,11 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 "Xabarlar kelishi bilanoq darhol push chiqarish",
                 ExteraConfig.getDisableNotificationDelay(), ExteraConfig::setDisableNotificationDelay);
         addSwitchRow(context, root, "Zalgo matn filtri",
-                "Buzuq/qotiradigan belgili xabarlarni avtomatik tozalash",
+                "Buzuq/qotiradigan belgili xabarlarni tozalash",
                 ExteraConfig.getFilterZalgo(), ExteraConfig::setFilterZalgo);
 
-        // Section 3: Design & Modern UI (ExteraConfig)
-        addSectionTitle(context, root, "🎨 Dizayn va Zamonaviy Uslub", 0xFF8B5CF6);
+        // Section 3: Design & Neon UI (ExteraConfig)
+        addSectionTitle(context, root, "🎨 Dizayn va Zamonaviy Uslub", 0xFFA78BFA);
         addSwitchRow(context, root, "Aniq raqamlar (12,487)",
                 "12.4K o'rniga to'liq sonlarni ko'rsatish",
                 ExteraConfig.getDisableNumberRounding(), c -> {
@@ -218,8 +254,8 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 "Yuqori paneldagi yozuvni o'rtaga joylash",
                 ExteraConfig.getCenterTitle(), ExteraConfig::setCenterTitle);
 
-        // Section 4: Privacy & Comfort (ExteraConfig)
-        addSectionTitle(context, root, "🛡 Maxfiylik va Qulaylik", 0xFF10B981);
+        // Section 4: Privacy & Comfort
+        addSectionTitle(context, root, "🛡 Maxfiylik va Qulaylik", 0xFF34D399);
         addSwitchRow(context, root, "Telefon raqamni yashirish",
                 "Sozlamalar va menyuda skrinshot uchun xavfsiz",
                 ExteraConfig.getHidePhoneNumber(), c -> {
@@ -227,7 +263,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
                     notifyUi();
                 });
         addSwitchRow(context, root, "Istoriyalarni (Stories) yashirish",
-                "Chatlar ro'yxati tepasidagi istoriyalarni olib tashlash",
+                "Chatlar tepasidagi istoriyalarni yashirish",
                 ExteraConfig.getHideStories(), ExteraConfig::setHideStories);
         addSwitchRow(context, root, "Arxiv papkasini yashirish",
                 "Chatlar ro'yxatini toza saqlash",
@@ -239,34 +275,143 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 "Tugma bosganda haptic javob berish",
                 ExteraConfig.getInAppVibration(), ExteraConfig::setInAppVibration);
         addSwitchRow(context, root, "Qo'shiq matni (Lyrics Online)",
-                "Musiqa tinglayotganda matnini internetdan topish",
+                "Musiqa matnini internetdan topish",
                 ExteraConfig.getLyricsOnline(), ExteraConfig::setLyricsOnline);
 
-        // Section 5: Tools
-        addSectionTitle(context, root, "🧰 Vositalar", 0xFF2AABEE);
-        addInfoRow(context, root, "Keshni tozalash",
-                "Keraksiz vaqtinchalik fayllarni o'chirish",
-                0xFF0F9D58, v -> clearAppCache(context));
+        // Rasmiy havola
+        addSectionTitle(context, root, "📢 Rasmiy havola", 0xFF2AABEE);
         addInfoRow(context, root, "@aktivedgram kanali",
-                "Yangiliklar va yangilanishlar (t.me/aktivedgram)",
+                "Yangiliklar, yangi APK va qo'llab-quvvatlash",
                 0xFF2AABEE, v -> Browser.openUrl(context, "https://t.me/aktivedgram"));
 
         fragmentView = scrollView;
         return fragmentView;
     }
 
+    private void showQuickRepliesDialog(Context context) {
+        String raw = prefs.getString(QUICK_REPLIES_KEY, "Assalomu alaykum!\nHozir bandman, tez orada javob beraman.\nRahmat!");
+        List<String> list = new ArrayList<>();
+        if (raw != null && !raw.isEmpty()) {
+            for (String s : raw.split("\n")) {
+                if (!s.trim().isEmpty()) list.add(s.trim());
+            }
+        }
+        String[] arr = list.toArray(new String[0]);
+        new AlertDialog.Builder(context)
+                .setTitle("Tez javoblar (bosib nusxalang)")
+                .setItems(arr, (d, which) -> {
+                    ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("AktivedGram", arr[which]));
+                        Toast.makeText(context, "Nusxalandi!", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setPositiveButton("+ Yangi qo'shish", (d, w) -> {
+                    EditText et = new EditText(context);
+                    et.setHint("Shablon matnini kiriting...");
+                    new AlertDialog.Builder(context)
+                            .setTitle("Yangi tez javob")
+                            .setView(et)
+                            .setPositiveButton("Saqlash", (d2, w2) -> {
+                                String txt = et.getText().toString().trim();
+                                if (!txt.isEmpty()) {
+                                    list.add(txt);
+                                    StringBuilder sb = new StringBuilder();
+                                    for (int i = 0; i < list.size(); i++) {
+                                        if (i > 0) sb.append("\n");
+                                        sb.append(list.get(i));
+                                    }
+                                    prefs.edit().putString(QUICK_REPLIES_KEY, sb.toString()).apply();
+                                    Toast.makeText(context, "Saqlandi!", Toast.LENGTH_SHORT).show();
+                                }
+                            })
+                            .setNegativeButton("Bekor", null)
+                            .show();
+                })
+                .setNegativeButton("Yopish", null)
+                .show();
+    }
+
+    private void showAutoCacheDialog(Context context) {
+        String[] labels = {"250 MB", "500 MB (Tavsiya)", "1 GB (1024 MB)", "O'chiq"};
+        int[] values = {250, 500, 1024, 0};
+        new AlertDialog.Builder(context)
+                .setTitle("Avtomatik kesh nazorati")
+                .setItems(labels, (d, which) -> {
+                    prefs.edit().putInt(AUTO_CACHE_LIMIT_MB_KEY, values[which]).apply();
+                    Toast.makeText(context, "Limit saqlandi: " + labels[which], Toast.LENGTH_SHORT).show();
+                    if (values[which] > 0) maybeAutoCleanCache(context);
+                })
+                .show();
+    }
+
+    private void maybeAutoCleanCache(Context context) {
+        int limitMb = prefs.getInt(AUTO_CACHE_LIMIT_MB_KEY, 500);
+        if (limitMb <= 0) return;
+        long sizeBytes = getDirSize(context.getCacheDir());
+        long limitBytes = (long) limitMb * 1024L * 1024L;
+        if (sizeBytes > limitBytes) {
+            long deleted = deleteDir(context.getCacheDir());
+            double mb = deleted / (1024.0 * 1024.0);
+            Toast.makeText(context, String.format("Avto-kesh tozalandi: %.1f MB", mb), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void checkForUpdates(Context context) {
+        Toast.makeText(context, "Yangilanish tekshirilmoqda...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String msg;
+            boolean openChannel = false;
+            try {
+                HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_API_URL).openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                int code = conn.getResponseCode();
+                if (code == 200) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    JSONObject obj = new JSONObject(sb.toString());
+                    String tag = obj.optString("tag_name", APP_VERSION);
+                    msg = "Eng so'nggi versiya: " + tag + "\nSizdagi versiya: v" + APP_VERSION;
+                    openChannel = !tag.contains(APP_VERSION);
+                } else {
+                    msg = "Sizda eng so'nggi versiya: AktivedGram v" + APP_VERSION + "\nYangilanishlar: @aktivedgram";
+                }
+                conn.disconnect();
+            } catch (Exception e) {
+                msg = "Tekshirishda xatolik. Yangilanishlar uchun @aktivedgram kanalini oching.";
+            }
+            String finalMsg = msg;
+            boolean finalOpen = openChannel;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                AlertDialog.Builder b = new AlertDialog.Builder(context)
+                        .setTitle("AktivedGram Yangilanish")
+                        .setMessage(finalMsg)
+                        .setNegativeButton("OK", null);
+                b.setPositiveButton(finalOpen ? "Yuklab olish" : "@aktivedgram", (d, w) ->
+                        Browser.openUrl(context, "https://t.me/aktivedgram"));
+                b.show();
+            });
+        }).start();
+    }
+
     private void addAdminStatsCard(Context context, LinearLayout root) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(context, 14);
+        int p = dp(context, 15);
         card.setPadding(p, p, p, p);
 
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF1E293B, 0xFF0F172A}
+                new int[]{0xFF172554, 0xFF0F172A}
         );
-        bg.setCornerRadius(dp(context, 14));
-        bg.setStroke(dp(context, 1), 0xFFF59E0B);
+        bg.setCornerRadius(dp(context, 16));
+        bg.setStroke(dp(context, 1), 0xFFFBBF24);
         card.setBackground(bg);
 
         int activeAccounts = UserConfig.getActivatedAccountsCount();
@@ -274,18 +419,19 @@ public class AktivedFunctionsActivity extends BaseFragment {
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         if (am != null) am.getMemoryInfo(mi);
         long freeMb = mi.availMem / (1024 * 1024);
+        long cacheMb = getDirSize(context.getCacheDir()) / (1024 * 1024);
 
         TextView head = new TextView(context);
-        head.setText("Foydalanuvchilar va Engine Holati");
-        head.setTextColor(0xFFFFD54F);
-        head.setTextSize(14);
+        head.setText("★ Live Admin Statistika");
+        head.setTextColor(0xFFFCD34D);
+        head.setTextSize(15);
         card.addView(head);
 
         TextView stats = new TextView(context);
         stats.setText("• Bu qurilmadagi akkauntlar: " + activeAccounts + " ta\n"
                 + "• Lokal Premium: " + (AyuConfig.getLocalPremium() ? "YOQILGAN ✅" : "O'CHIQ") + "\n"
                 + "• Download Boost: " + (ExteraConfig.getDownloadSpeedBoost() >= 2 ? "ULTRA 4x+ ⚡" : "Oddiy") + "\n"
-                + "• Bo'sh RAM: " + freeMb + " MB");
+                + "• Kesh hajmi: " + cacheMb + " MB  |  Bo'sh RAM: " + freeMb + " MB");
         stats.setTextColor(0xFFE2E8F0);
         stats.setTextSize(12);
         stats.setPadding(0, dp(context, 6), 0, 0);
@@ -330,7 +476,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
                 + "Bu qurilmadagi akkauntlar: " + UserConfig.getActivatedAccountsCount() + " ta\n"
                 + "Lokal Premium: " + (AyuConfig.getLocalPremium() ? "YOQILGAN" : "O'CHIQ") + "\n"
                 + "Download Boost: " + ExteraConfig.getDownloadSpeedBoost() + "\n"
-                + "Versiya: AktivedGram v13.5.0\n"
+                + "Versiya: AktivedGram v" + APP_VERSION + "\n"
                 + "Paket: com.aktivedgram.app\n"
                 + "Android: " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")\n"
                 + "Qurilma: " + Build.MANUFACTURER + " " + Build.MODEL + "\n"
@@ -348,6 +494,18 @@ public class AktivedFunctionsActivity extends BaseFragment {
         long deleted = deleteDir(context.getCacheDir());
         double mb = deleted / (1024.0 * 1024.0);
         Toast.makeText(context, String.format("Kesh tozalandi: %.1f MB", mb), Toast.LENGTH_SHORT).show();
+    }
+
+    private long getDirSize(File dir) {
+        if (dir == null || !dir.exists()) return 0;
+        long bytes = 0;
+        File[] files = dir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                bytes += f.isDirectory() ? getDirSize(f) : f.length();
+            }
+        }
+        return bytes;
     }
 
     private long deleteDir(File dir) {
@@ -375,21 +533,22 @@ public class AktivedFunctionsActivity extends BaseFragment {
 
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF0D47A1, 0xFF1976D2, 0xFF2AABEE}
+                new int[]{0xFF0B3B8C, 0xFF1565C0, 0xFF0EA5E9}
         );
-        bg.setCornerRadius(dp(context, 18));
+        bg.setCornerRadius(dp(context, 20));
+        bg.setStroke(dp(context, 1), 0xFF38BDF8);
         box.setBackground(bg);
 
         ImageView logo = new ImageView(context);
         logo.setImageResource(R.mipmap.ic_launcher);
-        LinearLayout.LayoutParams imgLp = new LinearLayout.LayoutParams(dp(context, 64), dp(context, 64));
+        LinearLayout.LayoutParams imgLp = new LinearLayout.LayoutParams(dp(context, 66), dp(context, 66));
         imgLp.bottomMargin = dp(context, 8);
         box.addView(logo, imgLp);
 
         ObjectAnimator pulse = ObjectAnimator.ofPropertyValuesHolder(
                 logo,
-                PropertyValuesHolder.ofFloat("scaleX", 1f, 1.08f),
-                PropertyValuesHolder.ofFloat("scaleY", 1f, 1.08f)
+                PropertyValuesHolder.ofFloat("scaleX", 1f, 1.09f),
+                PropertyValuesHolder.ofFloat("scaleY", 1f, 1.09f)
         );
         pulse.setDuration(1500);
         pulse.setRepeatCount(ValueAnimator.INFINITE);
@@ -398,14 +557,14 @@ public class AktivedFunctionsActivity extends BaseFragment {
         pulse.start();
 
         TextView title = new TextView(context);
-        title.setText("AktivedGram Functions");
+        title.setText("AktivedGram Pro");
         title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(20);
+        title.setTextSize(21);
         box.addView(title);
 
         TextView sub = new TextView(context);
-        sub.setText("30+ Haqiqiy Funksiya • Tezlik • Dizayn • Admin");
-        sub.setTextColor(0xFFE3F2FD);
+        sub.setText("Glass Neon Edition • v" + APP_VERSION + " • 35+ Funksiya");
+        sub.setTextColor(0xFFE0F2FE);
         sub.setTextSize(12);
         sub.setPadding(0, dp(context, 4), 0, 0);
         box.addView(sub);
@@ -423,7 +582,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
         TextView tv = new TextView(context);
         tv.setText(text);
         tv.setTextColor(color);
-        tv.setTextSize(13);
+        tv.setTextSize(12);
         tv.setPadding(dp(context, 6), dp(context, 14), dp(context, 6), dp(context, 6));
         root.addView(tv);
         animateIn(tv);
@@ -441,8 +600,9 @@ public class AktivedFunctionsActivity extends BaseFragment {
         row.setPadding(p, dp(context, 12), p, dp(context, 12));
 
         GradientDrawable card = new GradientDrawable();
-        card.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        card.setCornerRadius(dp(context, 14));
+        card.setColor(0xFF131F37);
+        card.setCornerRadius(dp(context, 15));
+        card.setStroke(dp(context, 1), 0xFF1E3A5F);
         row.setBackground(card);
 
         LinearLayout textCol = new LinearLayout(context);
@@ -451,13 +611,13 @@ public class AktivedFunctionsActivity extends BaseFragment {
 
         TextView tvTitle = new TextView(context);
         tvTitle.setText(title);
-        tvTitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        tvTitle.setTextColor(0xFFF8FAFC);
         tvTitle.setTextSize(15);
         textCol.addView(tvTitle);
 
         TextView tvSub = new TextView(context);
         tvSub.setText(subtitle);
-        tvSub.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
+        tvSub.setTextColor(0xFF94A3B8);
         tvSub.setTextSize(12);
         textCol.addView(tvSub);
 
@@ -486,8 +646,9 @@ public class AktivedFunctionsActivity extends BaseFragment {
         row.setPadding(p, dp(context, 12), p, dp(context, 12));
 
         GradientDrawable card = new GradientDrawable();
-        card.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        card.setCornerRadius(dp(context, 14));
+        card.setColor(0xFF131F37);
+        card.setCornerRadius(dp(context, 15));
+        card.setStroke(dp(context, 1), 0xFF1E3A5F);
         row.setBackground(card);
 
         TextView tvTitle = new TextView(context);
@@ -498,7 +659,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
 
         TextView tvSub = new TextView(context);
         tvSub.setText(subtitle);
-        tvSub.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
+        tvSub.setTextColor(0xFF94A3B8);
         tvSub.setTextSize(12);
         row.addView(tvSub);
 
@@ -517,13 +678,13 @@ public class AktivedFunctionsActivity extends BaseFragment {
     private void animateIn(View v) {
         v.setAlpha(0f);
         v.setTranslationY(dp(v.getContext(), 16));
-        long delay = Math.min(animIndex * 28L, 420L);
+        long delay = Math.min(animIndex * 24L, 380L);
         animIndex++;
         v.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .setStartDelay(delay)
-                .setDuration(340)
+                .setDuration(320)
                 .setInterpolator(new OvershootInterpolator(1.05f))
                 .start();
     }
