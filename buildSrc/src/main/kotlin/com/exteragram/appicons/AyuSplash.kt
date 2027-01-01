@@ -43,6 +43,15 @@ internal object AyuSplash {
     fun applies(icon: Icon): Boolean = icon.owner == OWNER && svg(icon.foreground) != null
 
     fun render(icon: Icon, template: String): String {
+        return """<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:gravity="center"
+        android:drawable="@mipmap/ic_launcher" />
+</layer-list>
+"""
         val foreground = parse(icon, svg(icon.foreground)!!)
         val logo = HashMap<String, Paint>()
         val half = foreground.viewBox / 2.0
