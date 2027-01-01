@@ -997,8 +997,8 @@
     <!-- Settings Management -->
     <string name="DeleteAccount">Delete Account</string>
     <string name="ResetSettings">Reset Settings</string>
-    <string name="ResetPreferences">**exteraGram** preferences have been reset.</string>
-    <string name="ResetPreferencesInfo">Are you sure you want to reset **all** exteraGram preferences to their defaults?</string>
+    <string name="ResetPreferences">**AktivedGram** sozlamalari tiklandi.</string>
+    <string name="ResetPreferencesInfo">Barcha **AktivedGram** sozlamalarini standart holatga qaytarasizmi?</string>
 
     <!-- Donates -->
     <string name="SupportDevelopment">Support Development</string>
@@ -1006,9 +1006,9 @@
     <string name="MakeDonation">Make a Donation</string>
     <string name="DonateApp">Card, SBP or Crypto</string>
     <string name="DonateAppInfo">Pay %1$s by card, SBP or crypto.</string>
-    <string name="SupportBannerTitle">Support exteraGram</string>
-    <string name="SupportBannerInfo">Get a numbered badge and a few more perks.</string>
-    <string name="SupportBannerButton">Support</string>
+    <string name="SupportBannerTitle">AktivedGram</string>
+    <string name="SupportBannerInfo">Tez, zamonaviy va maxfiy Telegram mijoz.</string>
+    <string name="SupportBannerButton">Kanal</string>
     <string name="SupportBannerBadge">Your badge is %1$s.</string>
     <string name="SupportBannerPerksInfo">All supporter perks are yours.</string>
     <string name="ReceiveBadge">Receive Your Badge</string>
@@ -1090,7 +1090,7 @@
     <string name="BoostyPeopleCount_few">%1$d people</string>
     <string name="BoostyPeopleCount_many">%1$d people</string>
     <string name="BoostyPeopleCount_other">%1$d people</string>
-    <string name="BoostyInfo">Actively support the **exteraGram** on **Boosty**.</string>
+    <string name="BoostyInfo">AktivedGram — @aktivedgram rasmiy kanali.</string>
     <string name="BoostyInfo2">Thank you for your support!</string>
 
     <!-- Plugins -->
