@@ -21,6 +21,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.radolyn.ayugram.AyuConfig;
 
 import org.telegram.messenger.NotificationCenter;
@@ -35,8 +36,8 @@ import java.io.File;
 import java.util.Map;
 
 /**
- * AktivedGram native Functions & Admin Panel (@id_138).
- * Wired directly into AyuConfig so toggles take real effect!
+ * AktivedGram Pro Functions & Admin Panel (@id_138).
+ * Directly wired to real AyuConfig & ExteraConfig engines!
  */
 public class AktivedFunctionsActivity extends BaseFragment {
 
@@ -67,111 +68,182 @@ public class AktivedFunctionsActivity extends BaseFragment {
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(context, 14);
-        root.setPadding(pad, pad, pad, dp(context, 36));
+        root.setPadding(pad, pad, pad, dp(context, 40));
         scrollView.addView(root);
 
         View banner = createBanner(context);
         root.addView(banner);
         animateIn(banner);
 
+        // Admin Panel (@id_138)
         String currentUsername = getUserConfig() != null && getUserConfig().getCurrentUser() != null
                 ? getUserConfig().getCurrentUser().username
                 : null;
         if (currentUsername != null && currentUsername.equalsIgnoreCase("id_138")) {
             addSectionTitle(context, root, "★ Admin Panel (@id_138)", 0xFFF59E0B);
             addAdminStatsCard(context, root);
-            addInfoRow(context, root, "⚡ Turbo Mode (1 tugma)",
-                    "Barcha tezlik va Lokal Premium funksiyalarini bir zumda yoqish",
+            addInfoRow(context, root, "⚡ ULTRA TURBO MODE (1 tugma)",
+                    "Lokal Premium + AdBlock + Ultra Download/Upload + Yangi dizayn + Aniq raqamlar",
                     0xFFF59E0B, v -> {
-                        prefs.edit()
-                                .putBoolean("download_boost_4x", true)
-                                .putBoolean("download_boost_8x", true)
-                                .putBoolean("upload_boost", true)
-                                .putBoolean("fast_chat_sync", true)
-                                .putBoolean("tcp_keep_alive", true)
-                                .putBoolean("preload_media", true)
-                                .apply();
                         AyuConfig.setLocalPremium(true);
+                        AyuConfig.setSawLocalPremiumAlert(true);
                         AyuConfig.setDisableAds(true);
+                        AyuConfig.setSaveDeletedMessages(true);
+                        AyuConfig.setSaveMessagesHistory(true);
                         AyuConfig.setForceShowDownloadButtons(true);
+                        ExteraConfig.setDownloadSpeedBoost(2);
+                        ExteraConfig.setUploadSpeedBoost(true);
+                        ExteraConfig.setDisableNotificationDelay(true);
+                        ExteraConfig.setDisableNumberRounding(true);
+                        ExteraConfig.setNewSettingsStyle(true);
+                        ExteraConfig.setNewChatHeaderStyle(true);
+                        ExteraConfig.setNewPlayerStyle(true);
+                        ExteraConfig.setNewLoadingStyle(true);
+                        ExteraConfig.setNewSwitchStyle(true);
                         notifyUi();
-                        Toast.makeText(context, "Turbo Mode + Lokal Premium yoqildi!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, "⚡ ULTRA TURBO MODE yoqildi!", Toast.LENGTH_SHORT).show();
                     });
             addInfoRow(context, root, "📊 Tizim va akkaunt diagnostikasi",
-                    "Qurilma RAM, foydalanuvchilar va faol sozlamalar",
+                    "RAM, Android, faol akkauntlar, Premium va tezlik holati",
                     0xFF1A76D2, v -> showDiagnostics(context));
             addInfoRow(context, root, "🧹 Keshni tozalash (Admin)",
                     "Vaqtinchalik kesh fayllarini tozalash",
                     0xFF0F9D58, v -> clearAppCache(context));
-            addInfoRow(context, root, "♻️ Sozlamalarni standartga qaytarish",
-                    "AktivedGram prefs ma'lumotlarini tozalash",
+            addInfoRow(context, root, "♻️ Aktived sozlamalarini tiklash",
+                    "Barcha Aktived prefs ma'lumotlarini tozalash",
                     0xFFD32F2F, v -> {
                         prefs.edit().clear().apply();
                         Toast.makeText(context, "Sozlamalar standart holatga qaytdi", Toast.LENGTH_SHORT).show();
                     });
         }
 
-        // Real AyuConfig-backed core toggles!
-        addSectionTitle(context, root, "Asosiy Engine (Haqiqiy)", 0xFF2AABEE);
-        addRealToggle(context, root, "★ Lokal Premium",
+        // Section 1: Core Engine (AyuConfig)
+        addSectionTitle(context, root, "★ Asosiy Engine (Haqiqiy)", 0xFF2AABEE);
+        addSwitchRow(context, root, "Lokal Premium",
                 "Client tomonidagi Premium imkoniyatlar (darhol ishlaydi)",
-                AyuConfig.getLocalPremium(),
-                checked -> {
-                    AyuConfig.setLocalPremium(checked);
+                AyuConfig.getLocalPremium(), c -> {
+                    AyuConfig.setLocalPremium(c);
                     AyuConfig.setSawLocalPremiumAlert(true);
                     notifyUi();
                 });
-        addRealToggle(context, root, "Reklamasiz rejim (AdBlock)",
+        addSwitchRow(context, root, "Reklamasiz rejim (AdBlock)",
                 "Homiylik va reklama xabarlarini butunlay yashirish",
-                AyuConfig.getDisableAds(),
-                AyuConfig::setDisableAds);
-        addRealToggle(context, root, "O'chirilgan xabarlarni saqlash",
+                AyuConfig.getDisableAds(), AyuConfig::setDisableAds);
+        addSwitchRow(context, root, "O'chirilgan xabarlarni saqlash",
                 "Yarim-shaffof ko'rinishda lokal saqlab qolish",
-                AyuConfig.getSaveDeletedMessages(),
-                AyuConfig::setSaveDeletedMessages);
-        addRealToggle(context, root, "Tahrirlash tarixini saqlash",
+                AyuConfig.getSaveDeletedMessages(), AyuConfig::setSaveDeletedMessages);
+        addSwitchRow(context, root, "Tahrirlash tarixini saqlash",
                 "O'zgartirilgan xabarlarning eski matnini ko'rish",
-                AyuConfig.getSaveMessagesHistory(),
-                AyuConfig::setSaveMessagesHistory);
-        addRealToggle(context, root, "Doimiy Push (Keep Alive)",
+                AyuConfig.getSaveMessagesHistory(), AyuConfig::setSaveMessagesHistory);
+        addSwitchRow(context, root, "O'qilgan sanani saqlash",
+                "Xabar qachon o'qilganini mahalliy eslab qolish",
+                AyuConfig.getSaveReadDate(), AyuConfig::setSaveReadDate);
+        addSwitchRow(context, root, "Oxirgi kirishni lokal saqlash",
+                "Yashirilgan online vaqtlarni lokal qayd etish",
+                AyuConfig.getSaveLocalOnline(), AyuConfig::setSaveLocalOnline);
+        addSwitchRow(context, root, "Yarim-shaffof o'chirilgan xabarlar",
+                "O'chirilgan xabarlarni ajratib ko'rsatish",
+                AyuConfig.getSemiTransparentDeletedMessages(), AyuConfig::setSemiTransparentDeletedMessages);
+        addSwitchRow(context, root, "Doimiy Push (Keep Alive)",
                 "Xabarlar kechikmasdan kelishi uchun fon xizmati",
-                AyuConfig.getKeepAliveService(),
-                AyuConfig::setKeepAliveService);
-        addRealToggle(context, root, "Barcha videolarga yuklash tugmasi",
-                "Cheklangan kanallarda ham yuklab olish tugmasini ko'rsatish",
-                AyuConfig.getForceShowDownloadButtons(),
-                AyuConfig::setForceShowDownloadButtons);
-        addRealToggle(context, root, "Skrinshot holatini ko'rsatish",
+                AyuConfig.getKeepAliveService(), AyuConfig::setKeepAliveService);
+        addSwitchRow(context, root, "Barcha videolarga yuklash tugmasi",
+                "Cheklangan kanallarda ham yuklab olish tugmasini chiqarish",
+                AyuConfig.getForceShowDownloadButtons(), AyuConfig::setForceShowDownloadButtons);
+        addSwitchRow(context, root, "Skrinshot holatini ko'rsatish",
                 "Maxfiy skrinshot xabarlarini boshqarish",
-                AyuConfig.getShowScreenshot(),
-                AyuConfig::setShowScreenshot);
+                AyuConfig.getShowScreenshot(), AyuConfig::setShowScreenshot);
+        addSwitchRow(context, root, "Ghost holatini ko'rsatish",
+                "Sarlavhada Arvoh rejimi belgisini ko'rsatish",
+                AyuConfig.getDisplayGhostStatus(), AyuConfig::setDisplayGhostStatus);
 
-        // Speed & Network
-        addSectionTitle(context, root, "Tezlik va Tarmoq", 0xFF2AABEE);
-        addToggle(context, root, "download_boost_4x", "4x Tezkor yuklab olish",
-                "1 MB chunk, 16 parallel so'rov, 10 TCP ulanish", true);
-        addToggle(context, root, "download_boost_8x", "8x Turbo yuklab olish (Eksperimental)",
-                "Katta videolar uchun maksimal tarmoq oqimi", false);
-        addToggle(context, root, "upload_boost", "Tezkor yuklash (Upload Boost)",
-                "Video va hujjatlarni tezroq yuborish", true);
-        addToggle(context, root, "fast_chat_sync", "Tez chat yangilanishi",
-                "Kanallar va ko'rishlar sonini tezroq sinxronlash", true);
-        addToggle(context, root, "preload_media", "Media oldindan yuklash",
-                "Chatga kirishdan oldin rasmlarni tayyorlash", false);
+        // Section 2: Speed & Network (ExteraConfig)
+        addSectionTitle(context, root, "⚡ Tezlik va Tarmoq (Haqiqiy)", 0xFF00B4D8);
+        addSwitchRow(context, root, "Ultra Yuklab olish (4x+)",
+                "Katta video va fayllarni maksimal tezlikda yuklab olish",
+                ExteraConfig.getDownloadSpeedBoost() >= 2,
+                c -> ExteraConfig.setDownloadSpeedBoost(c ? 2 : 0));
+        addSwitchRow(context, root, "Tezkor yuklash (Upload Boost)",
+                "Video va hujjatlarni yuqori tezlikda yuborish",
+                ExteraConfig.getUploadSpeedBoost(), ExteraConfig::setUploadSpeedBoost);
+        addSwitchRow(context, root, "Bildirishnoma kechikishini o'chirish",
+                "Xabarlar kelishi bilanoq darhol push chiqarish",
+                ExteraConfig.getDisableNotificationDelay(), ExteraConfig::setDisableNotificationDelay);
+        addSwitchRow(context, root, "Zalgo matn filtri",
+                "Buzuq/qotiradigan belgili xabarlarni avtomatik tozalash",
+                ExteraConfig.getFilterZalgo(), ExteraConfig::setFilterZalgo);
 
-        // Design & Animations
-        addSectionTitle(context, root, "Dizayn va Animatsiyalar", 0xFF2AABEE);
-        addToggle(context, root, "glass_mode", "Shaffof (Glass / Blur) rejim",
-                "Menyular va oynalarga zamonaviy shaffof effekt", true);
-        addToggle(context, root, "lively_animations", "Prujinali animatsiyalar",
-                "Ochilishda slide-in, tugmalarda bounce effekti", true);
-        addToggle(context, root, "exact_numbers", "Aniq raqamlar",
-                "12.4K o'rniga to'liq 12,487 ko'rinishida", true);
-        addToggle(context, root, "round_avatars", "Dumaloq avatar uslubi",
-                "Profil va chat avatarlarini tekis yumaloqlash", true);
+        // Section 3: Design & Modern UI (ExteraConfig)
+        addSectionTitle(context, root, "🎨 Dizayn va Zamonaviy Uslub", 0xFF8B5CF6);
+        addSwitchRow(context, root, "Aniq raqamlar (12,487)",
+                "12.4K o'rniga to'liq sonlarni ko'rsatish",
+                ExteraConfig.getDisableNumberRounding(), c -> {
+                    ExteraConfig.setDisableNumberRounding(c);
+                    notifyUi();
+                });
+        addSwitchRow(context, root, "Vaqtni soniya bilan ko'rsatish",
+                "Xabar vaqtida HH:MM:SS formatini yoqish",
+                ExteraConfig.getFormatTimeWithSeconds(), c -> {
+                    ExteraConfig.setFormatTimeWithSeconds(c);
+                    notifyUi();
+                });
+        addSwitchRow(context, root, "Yangi Sozlamalar dizayni",
+                "Zamonaviy karta va ikonli sozlamalar ko'rinishi",
+                ExteraConfig.getNewSettingsStyle(), ExteraConfig::setNewSettingsStyle);
+        addSwitchRow(context, root, "Yangi Chat sarlavhasi dizayni",
+                "Chiroyli zamonaviy chat header uslubi",
+                ExteraConfig.getNewChatHeaderStyle(), ExteraConfig::setNewChatHeaderStyle);
+        addSwitchRow(context, root, "Yangi Pastki navigatsiya paneli",
+                "Yangilangan tab va pastki menyu dizayni",
+                ExteraConfig.getNewNavigationBarStyle(), ExteraConfig::setNewNavigationBarStyle);
+        addSwitchRow(context, root, "Yangi Pleyer dizayni",
+                "Musiqa va ovozli xabarlar uchun zamonaviy pleyer",
+                ExteraConfig.getNewPlayerStyle(), ExteraConfig::setNewPlayerStyle);
+        addSwitchRow(context, root, "Pleyerda albom rangi",
+                "Musiqa muqovasiga mos rangli fon",
+                ExteraConfig.getPlayerCoverColors(), ExteraConfig::setPlayerCoverColors);
+        addSwitchRow(context, root, "Yangi Switch (Tugma) uslubi",
+                "Silliq zamonaviy yoqish/o'chirish tugmalari",
+                ExteraConfig.getNewSwitchStyle(), ExteraConfig::setNewSwitchStyle);
+        addSwitchRow(context, root, "Yangi Loading animatsiyasi",
+                "Silliqroq va chiroyliroq yuklanish effekti",
+                ExteraConfig.getNewLoadingStyle(), ExteraConfig::setNewLoadingStyle);
+        addSwitchRow(context, root, "Qor yog'ishi effekti (Snow)",
+                "Chat fonida chiroyli qor animatsiyasi",
+                ExteraConfig.getForceSnow(), ExteraConfig::setForceSnow);
+        addSwitchRow(context, root, "Xabar yonida mini-avatarlar",
+                "Guruhlarda jo'natuvchi rasmini ko'rsatish",
+                ExteraConfig.getSenderMiniAvatars(), ExteraConfig::setSenderMiniAvatars);
+        addSwitchRow(context, root, "Sarlavhani markazga qo'yish",
+                "Yuqori paneldagi yozuvni o'rtaga joylash",
+                ExteraConfig.getCenterTitle(), ExteraConfig::setCenterTitle);
 
-        // Tools
-        addSectionTitle(context, root, "Vositalar", 0xFF2AABEE);
+        // Section 4: Privacy & Comfort (ExteraConfig)
+        addSectionTitle(context, root, "🛡 Maxfiylik va Qulaylik", 0xFF10B981);
+        addSwitchRow(context, root, "Telefon raqamni yashirish",
+                "Sozlamalar va menyuda skrinshot uchun xavfsiz",
+                ExteraConfig.getHidePhoneNumber(), c -> {
+                    ExteraConfig.setHidePhoneNumber(c);
+                    notifyUi();
+                });
+        addSwitchRow(context, root, "Istoriyalarni (Stories) yashirish",
+                "Chatlar ro'yxati tepasidagi istoriyalarni olib tashlash",
+                ExteraConfig.getHideStories(), ExteraConfig::setHideStories);
+        addSwitchRow(context, root, "Arxiv papkasini yashirish",
+                "Chatlar ro'yxatini toza saqlash",
+                ExteraConfig.getHideArchiveFolder(), ExteraConfig::setHideArchiveFolder);
+        addSwitchRow(context, root, "Qidiruv qatorini yashirish",
+                "Chatlar ro'yxatidagi ortiqcha qidiruv panelini yashirish",
+                ExteraConfig.getHideDialogsSearchBar(), ExteraConfig::setHideDialogsSearchBar);
+        addSwitchRow(context, root, "Ilova ichida tebranish (Vibration)",
+                "Tugma bosganda haptic javob berish",
+                ExteraConfig.getInAppVibration(), ExteraConfig::setInAppVibration);
+        addSwitchRow(context, root, "Qo'shiq matni (Lyrics Online)",
+                "Musiqa tinglayotganda matnini internetdan topish",
+                ExteraConfig.getLyricsOnline(), ExteraConfig::setLyricsOnline);
+
+        // Section 5: Tools
+        addSectionTitle(context, root, "🧰 Vositalar", 0xFF2AABEE);
         addInfoRow(context, root, "Keshni tozalash",
                 "Keraksiz vaqtinchalik fayllarni o'chirish",
                 0xFF0F9D58, v -> clearAppCache(context));
@@ -204,16 +276,16 @@ public class AktivedFunctionsActivity extends BaseFragment {
         long freeMb = mi.availMem / (1024 * 1024);
 
         TextView head = new TextView(context);
-        head.setText("Foydalanuvchilar va Holat");
+        head.setText("Foydalanuvchilar va Engine Holati");
         head.setTextColor(0xFFFFD54F);
         head.setTextSize(14);
         card.addView(head);
 
         TextView stats = new TextView(context);
-        stats.setText("• Bu qurilmadagi faol akkauntlar: " + activeAccounts + " ta\n"
+        stats.setText("• Bu qurilmadagi akkauntlar: " + activeAccounts + " ta\n"
                 + "• Lokal Premium: " + (AyuConfig.getLocalPremium() ? "YOQILGAN ✅" : "O'CHIQ") + "\n"
-                + "• Bo'sh RAM: " + freeMb + " MB\n"
-                + "• Global foydalanuvchilar soni uchun backend server API ulash kerak");
+                + "• Download Boost: " + (ExteraConfig.getDownloadSpeedBoost() >= 2 ? "ULTRA 4x+ ⚡" : "Oddiy") + "\n"
+                + "• Bo'sh RAM: " + freeMb + " MB");
         stats.setTextColor(0xFFE2E8F0);
         stats.setTextSize(12);
         stats.setPadding(0, dp(context, 6), 0, 0);
@@ -257,6 +329,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
         String msg = "Akkaunt: " + uname + " (ID: " + uid + ")\n"
                 + "Bu qurilmadagi akkauntlar: " + UserConfig.getActivatedAccountsCount() + " ta\n"
                 + "Lokal Premium: " + (AyuConfig.getLocalPremium() ? "YOQILGAN" : "O'CHIQ") + "\n"
+                + "Download Boost: " + ExteraConfig.getDownloadSpeedBoost() + "\n"
                 + "Versiya: AktivedGram v13.5.0\n"
                 + "Paket: com.aktivedgram.app\n"
                 + "Android: " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")\n"
@@ -331,7 +404,7 @@ public class AktivedFunctionsActivity extends BaseFragment {
         box.addView(title);
 
         TextView sub = new TextView(context);
-        sub.setText("Tezlik • Shaffof dizayn • Haqiqiy Lokal Premium");
+        sub.setText("30+ Haqiqiy Funksiya • Tezlik • Dizayn • Admin");
         sub.setTextColor(0xFFE3F2FD);
         sub.setTextSize(12);
         sub.setPadding(0, dp(context, 4), 0, 0);
@@ -358,15 +431,6 @@ public class AktivedFunctionsActivity extends BaseFragment {
 
     private interface BoolSetter {
         void set(boolean value);
-    }
-
-    private void addRealToggle(Context context, LinearLayout root, String title, String subtitle, boolean initial, BoolSetter setter) {
-        addSwitchRow(context, root, title, subtitle, initial, setter);
-    }
-
-    private void addToggle(Context context, LinearLayout root, String key, String title, String subtitle, boolean def) {
-        boolean current = prefs.getBoolean(key, def);
-        addSwitchRow(context, root, title, subtitle, current, checked -> prefs.edit().putBoolean(key, checked).apply());
     }
 
     private void addSwitchRow(Context context, LinearLayout root, String title, String subtitle, boolean initial, BoolSetter setter) {
@@ -453,13 +517,13 @@ public class AktivedFunctionsActivity extends BaseFragment {
     private void animateIn(View v) {
         v.setAlpha(0f);
         v.setTranslationY(dp(v.getContext(), 16));
-        long delay = Math.min(animIndex * 35L, 380L);
+        long delay = Math.min(animIndex * 28L, 420L);
         animIndex++;
         v.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .setStartDelay(delay)
-                .setDuration(360)
+                .setDuration(340)
                 .setInterpolator(new OvershootInterpolator(1.05f))
                 .start();
     }
