@@ -75,6 +75,7 @@ import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
 
 import com.radolyn.ayugram.AyuInfra;
 import com.radolyn.ayugram.preferences.AyuMainPreferencesActivity;
+import com.aktivedgram.app.preferences.AktivedFunctionsActivity;
 import com.radolyn.ayugram.preferences.DebugPreferencesActivity;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AndroidUtilities;
@@ -645,7 +646,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
         subtitleView.setText(sb);
 
-        versionView.setText(AyuInfra.getVersionString());
+        versionView.setText("AktivedGram v13.5.0");
     }
 
 
@@ -897,9 +898,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         final boolean monet = Theme.isCurrentThemeMonet();
-        final int ayuBg = monet ? 0xFF9570FF : (Theme.isCurrentThemeDark() ? 0xFF3B2F5A : 0xFF2B2242);
-        items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, monet ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences), getPreferencesInfo()).accent());
-        items.add(SettingCell.Factory.of(-2, ayuBg, ayuBg, monet ? R.drawable.ic_foreground_solid_ayu : R.drawable.ic_foreground_ayu, getString(R.string.AyuPreferences), getString(R.string.AyuPreferencesInfo)).accent());
+        final int aktBlue1 = 0xFF1A76D2;
+        final int aktBlue2 = 0xFF2AABEE;
+        items.add(SettingCell.Factory.of(-1, aktBlue1, aktBlue2, R.drawable.msg_settings, getString(R.string.Preferences), getPreferencesInfo()).accent());
+        items.add(SettingCell.Factory.of(-2, aktBlue2, 0xFF00B4D8, R.drawable.msg_fave, getString(R.string.AyuPreferences), getString(R.string.AyuPreferencesInfo)).accent());
+        items.add(SettingCell.Factory.of(-3, 0xFF0F9D58, 0xFF00BFA5, R.drawable.msg_media, "Aktived Functions", "Admin • Tezlik • Glass • Lokal Premium").accent());
 
         items.add(UItem.asShadow(null));
 
@@ -1032,6 +1035,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
+            case -3:
+                presentSettingFragment(new AktivedFunctionsActivity());
+                break;
             case -2:
                 presentSettingFragment(new AyuMainPreferencesActivity());
                 break;
