@@ -89,7 +89,7 @@ var deletedIconColor by IntegerPref(0) { it in 0..7 }
 
 var keepAliveService by BooleanPref(!CloudMessagingUtils.spoofingNeeded())
 var disableAds by BooleanPref(true)
-var localPremium by BooleanPref(false)
+var localPremium by BooleanPref(true)
 
 var walMode by BooleanPref(true)
 var showScreenshot by BooleanPref(false)
@@ -98,7 +98,7 @@ var probeUsingOtherAccounts by BooleanPref(true)
 var disableHook by BooleanPref(false)
 
 var sawFirstLaunchAlert by BooleanPref(false)
-var sawLocalPremiumAlert by BooleanPref(false)
+var sawLocalPremiumAlert by BooleanPref(true)
 var sawExteraChatsAlert by BooleanPref(false)
 var sawSaveAttachmentsAlert by BooleanPref(false)
 
