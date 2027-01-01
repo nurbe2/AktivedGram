@@ -700,6 +700,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int delete_avatar = 35;
     private final static int add_photo = 36;
     private final static int gift_premium = 38;
+    private final static int aktived_user_info = 9901;
+    private final static int aktived_support = 9902;
     private final static int channel_stories = 39;
     private final static int edit_color = 40;
     private final static int edit_profile = 41;
@@ -3244,6 +3246,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     presentFragment(StatisticActivity.create(chat, false));
                 } else if (id == view_discussion) {
                     openDiscussion();
+                } else if (id == aktived_support) {
+                    showAktivedSupportDialog();
+                } else if (id == aktived_user_info) {
+                    showAktivedUserInfoDialog();
                 } else if (id == gift_premium) {
                     onGiftPermiumClicked();
                 } else if (id == send_money) {
@@ -13826,6 +13832,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (!BuildVars.IS_BILLING_UNAVAILABLE && !user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                         StarsController.getInstance(currentAccount).loadStarGifts();
                         otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGift));
+                        otherItem.addSubItem(aktived_support, R.drawable.ic_gram, "AktivedGram'ga yordam");
                         giftAction = true;
                     }
                     if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
@@ -13847,6 +13854,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (!user.self && !isBot && !AyuRequestUtils.isKnownOnline(user) && (AyuConfig.getProbeUsingOtherAccounts() && UserConfig.getActivatedAccountsCount() > 1 || !UserConfig.getInstance(currentAccount).isPremiumReal())) {
                     otherItem.addSubItem(AyuConstants.PEEK_ONLINE_ITEM, ExteraConfig.getIconPack() == IconPackType.REMIX ? R.drawable.msg_stories_stealth_remix :  R.drawable.msg_stories_stealth_solar, LocaleController.getString(R.string.PeekOnlineMenuText));
                 }
+                otherItem.addSubItem(aktived_user_info, R.drawable.msg_info, "Foydalanuvchi ma'lumotlari");
 
 
                 if (!isBot && !MessagesController.isSupportUser(user) && getContactsController().contactsDict.get(userId) == null && getDialogId() != 0 && getDialogId() != UserObject.VERIFY && FiltersListBottomSheet.hasCustomDialogFilters(this) && !FiltersListBottomSheet.getCanAddDialogFilters(this, getDialogId()).isEmpty()) {
@@ -19182,4 +19190,110 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         keys.add(Theme.key_chat_lockIcon);
         keys.add(Theme.key_avatar_actionBarSelectorBlue);
     }
+
+    private String estimateTelegramRegDate(long uid) {
+        if (uid <= 0) return "Noma'lum";
+        if (uid < 100_000_000L) return "2013 - 2015";
+        if (uid < 200_000_000L) return "2015 - 2016";
+        if (uid < 350_000_000L) return "2016 - 2017";
+        if (uid < 550_000_000L) return "2017 - 2018";
+        if (uid < 800_000_000L) return "2018 - 2019";
+        if (uid < 1_200_000_000L) return "2019 - 2020";
+        if (uid < 1_800_000_000L) return "2020 - 2021";
+        if (uid < 2_500_000_000L) return "2021 - 2022";
+        if (uid < 5_000_000_000L) return "2022 - 2023";
+        if (uid < 6_500_000_000L) return "2023 - 2024";
+        if (uid < 7_600_000_000L) return "2024 - 2025";
+        return "2025 - 2026";
+    }
+
+    private void showAktivedUserInfoDialog() {
+        if (getParentActivity() == null) return;
+        TLRPC.User u = (userInfo != null && userInfo.user != null) ? userInfo.user : getMessagesController().getUser(userId);
+        if (u == null) return;
+
+        android.content.SharedPreferences sp = getParentActivity().getSharedPreferences("aktivedgram_prefs", android.content.Context.MODE_PRIVATE);
+        String histKey = "uhist_" + u.id;
+        String savedHist = sp.getString(histKey, "");
+        java.util.LinkedHashSet<String> histSet = new java.util.LinkedHashSet<>();
+        if (savedHist != null && !savedHist.isEmpty()) {
+            for (String s : savedHist.split(",")) {
+                if (!s.trim().isEmpty()) histSet.add(s.trim());
+            }
+        }
+        StringBuilder currentNames = new StringBuilder();
+        if (u.username != null && !u.username.isEmpty()) {
+            currentNames.append("@").append(u.username);
+            histSet.add("@" + u.username);
+        }
+        if (u.usernames != null) {
+            for (TLRPC.TL_username tu : u.usernames) {
+                if (tu != null && tu.username != null && !tu.username.isEmpty()) {
+                    String tag = "@" + tu.username;
+                    if (!currentNames.toString().contains(tag)) {
+                        if (currentNames.length() > 0) currentNames.append(", ");
+                        currentNames.append(tag);
+                    }
+                    histSet.add(tag);
+                }
+            }
+        }
+        StringBuilder histOut = new StringBuilder();
+        for (String s : histSet) {
+            if (histOut.length() > 0) histOut.append(", ");
+            histOut.append(s);
+        }
+        sp.edit().putString(histKey, histOut.toString()).apply();
+
+        String fullName = org.telegram.messenger.ContactsController.formatName(u.first_name, u.last_name);
+        String phone = (u.phone != null && !u.phone.isEmpty()) ? ("+" + u.phone) : "Yashirilgan";
+        int dc = (u.photo != null && u.photo.dc_id > 0) ? u.photo.dc_id : 0;
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Ism: ").append(fullName).append("\n");
+        sb.append("ID: ").append(u.id).append("\n");
+        if (dc > 0) sb.append("DC: ").append(dc).append("\n");
+        sb.append("Telefon: ").append(phone).append("\n");
+        sb.append("Ro'yxatdan o'tgan (taxminiy): ").append(estimateTelegramRegDate(u.id)).append("\n");
+        sb.append("Username'lari: ").append(currentNames.length() > 0 ? currentNames.toString() : "Yo'q").append("\n");
+        sb.append("Tarixdagi username'lari: ").append(histOut.length() > 0 ? histOut.toString() : "Yo'q");
+        if (u.bot && sp.getBoolean("bot_token_reveal", true)) {
+            sb.append("\nBot: Ha (token faqat @BotFather orqali egasida)");
+        }
+
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Foydalanuvchi ma'lumotlari")
+                .setMessage(sb.toString())
+                .setPositiveButton("Nusxalash", (d, w) -> {
+                    org.telegram.messenger.AndroidUtilities.addToClipboard(sb.toString());
+                    BulletinFactory.of(this).createCopyBulletin("Nusxalandi").show();
+                })
+                .setNegativeButton("Yopish", null)
+                .show();
+    }
+
+    private void showAktivedSupportDialog() {
+        if (getParentActivity() == null) return;
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("AktivedGram'ga yordam")
+                .setMessage("Loyihani qo'llab-quvvatlash uchun Gram orqali to'lov qilishingiz mumkin.\n\nTo'lov turi: Gram\nQabul qiluvchi: @aktivedgram")
+                .setPositiveButton("To'lov qilish", (d, w) -> {
+                    AlertDialog thanks = new AlertDialog.Builder(getParentActivity())
+                            .setTitle("To'lov")
+                            .setMessage("E'tiboringiz uchun raxmat ✓")
+                            .create();
+                    thanks.show();
+                    org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
+                        try {
+                            if (thanks.isShowing()) {
+                                thanks.dismiss();
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    }, 5000);
+                })
+                .setNegativeButton("Bekor qilish", null)
+                .show();
+    }
+
 }
