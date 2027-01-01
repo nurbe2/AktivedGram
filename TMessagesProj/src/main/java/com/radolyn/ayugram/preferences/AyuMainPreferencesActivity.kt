@@ -4,10 +4,15 @@
 
 package com.radolyn.ayugram.preferences
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -61,26 +66,49 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
             setPadding(p, AndroidUtilities.dp(20f), p, AndroidUtilities.dp(18f))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF1565C0.toInt(), 0xFF2AABEE.toInt())
+                intArrayOf(0xFF0D47A1.toInt(), 0xFF1976D2.toInt(), 0xFF2AABEE.toInt())
             )
         }
 
         val logo = ImageView(context).apply {
             setImageResource(R.mipmap.ic_launcher)
             scaleType = ImageView.ScaleType.FIT_CENTER
+            scaleX = 0.7f
+            scaleY = 0.7f
+            alpha = 0f
         }
-        val logoSize = AndroidUtilities.dp(74f)
+        val logoSize = AndroidUtilities.dp(76f)
         wrap.addView(logo, LinearLayout.LayoutParams(logoSize, logoSize).apply {
             bottomMargin = AndroidUtilities.dp(10f)
         })
+
+        logo.animate()
+            .scaleX(1f).scaleY(1f).alpha(1f)
+            .setDuration(480)
+            .setInterpolator(OvershootInterpolator(1.6f))
+            .withEndAction {
+                val pulse = ObjectAnimator.ofPropertyValuesHolder(
+                    logo,
+                    PropertyValuesHolder.ofFloat("scaleX", 1f, 1.07f),
+                    PropertyValuesHolder.ofFloat("scaleY", 1f, 1.07f)
+                )
+                pulse.duration = 1600
+                pulse.repeatCount = ValueAnimator.INFINITE
+                pulse.repeatMode = ValueAnimator.REVERSE
+                pulse.interpolator = AccelerateDecelerateInterpolator()
+                pulse.start()
+            }.start()
 
         val title = TextView(context).apply {
             text = "AktivedGram"
             setTextColor(0xFFFFFFFF.toInt())
             textSize = 22f
             gravity = Gravity.CENTER
+            alpha = 0f
+            translationY = AndroidUtilities.dp(10f).toFloat()
         }
         wrap.addView(title)
+        title.animate().alpha(1f).translationY(0f).setStartDelay(100).setDuration(380).start()
 
         val sub = TextView(context).apply {
             text = "v13.5.0 • Speed • Glass • Privacy"
@@ -88,8 +116,10 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
             textSize = 13f
             gravity = Gravity.CENTER
             setPadding(0, AndroidUtilities.dp(4f), 0, 0)
+            alpha = 0f
         }
         wrap.addView(sub)
+        sub.animate().alpha(1f).setStartDelay(180).setDuration(380).start()
 
         if (isAdmin()) {
             val badge = TextView(context).apply {
@@ -106,6 +136,9 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
                     setColor(0xFFFFD54F.toInt())
                     cornerRadius = AndroidUtilities.dp(20f).toFloat()
                 }
+                scaleX = 0.8f
+                scaleY = 0.8f
+                alpha = 0f
             }
             wrap.addView(badge, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -113,18 +146,23 @@ class AyuMainPreferencesActivity : BasePreferencesActivity() {
             ).apply {
                 topMargin = AndroidUtilities.dp(10f)
             })
+            badge.animate()
+                .alpha(1f).scaleX(1f).scaleY(1f)
+                .setStartDelay(260).setDuration(420)
+                .setInterpolator(OvershootInterpolator(1.8f))
+                .start()
         }
 
         return wrap
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val h = if (isAdmin()) 206 else 174
+        val h = if (isAdmin()) 210 else 178
         items.add(UItem.asCustomShadow(headerView, h).setId(PreferenceItem.HEADER_CELL.id))
 
         if (isAdmin()) {
             items.add(UItem.asHeader("Admin Panel (@id_138)"))
-            items.add(uButton(PreferenceItem.ADMIN_PANEL, "Admin Panel", R.drawable.msg_secret, "Diagnostika • Turbo Mode • Kesh", showDivider = false, linkAlias = "adminPanel"))
+            items.add(uButton(PreferenceItem.ADMIN_PANEL, "Admin Panel", R.drawable.msg_secret, "Statistika • Turbo Mode • Kesh", showDivider = false, linkAlias = "adminPanel"))
             items.add(UItem.asShadow())
         }
 
