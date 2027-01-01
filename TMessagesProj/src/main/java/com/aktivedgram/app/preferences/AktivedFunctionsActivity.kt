@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.view.View
 import android.widget.Toast
-import com.exteragram.messenger.ExteraConfig
+import com.exteragram.messenger.*
 import com.exteragram.messenger.preferences.BasePreferencesActivity
-import com.radolyn.ayugram.AyuConfig
+import com.radolyn.ayugram.*
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
@@ -79,45 +79,45 @@ class AktivedFunctionsActivity : BasePreferencesActivity() {
         }
 
         items.add(UItem.asHeader("Maxfiylik va Himoya"))
-        items.add(uCheck(Item.LOCAL_PREMIUM, "Lokal Premium", AyuConfig.localPremium))
+        items.add(uCheck(Item.LOCAL_PREMIUM, "Lokal Premium", localPremium))
         items.add(uCheck(Item.BOT_TOKEN_REVEAL, "Bot tokenini ko'rish", prefs().getBoolean("bot_token_reveal", true)))
-        items.add(uCheck(Item.DISABLE_ADS, "Reklamalarni o'chirish", AyuConfig.disableAds))
-        items.add(uCheck(Item.SAVE_DELETED, "O'chirilgan xabarlarni saqlash", AyuConfig.saveDeletedMessages))
-        items.add(uCheck(Item.SAVE_EDITED, "Tahrirlash tarixini saqlash", AyuConfig.saveMessagesHistory))
-        items.add(uCheck(Item.SAVE_READ_DATE, "O'qilgan sanani saqlash", AyuConfig.saveReadDate))
-        items.add(uCheck(Item.SAVE_LOCAL_ONLINE, "Oxirgi kirishni lokal saqlash", AyuConfig.saveLocalOnline))
-        items.add(uCheck(Item.SEMI_TRANSPARENT_DELETED, "Yarim-shaffof o'chirilgan xabarlar", AyuConfig.semiTransparentDeletedMessages))
-        items.add(uCheck(Item.SHOW_SCREENSHOT, "Skrinshot holatini ko'rsatish", AyuConfig.showScreenshot))
-        items.add(uCheck(Item.HIDE_PHONE, "Telefon raqamini yashirish", ExteraConfig.hidePhoneNumber))
+        items.add(uCheck(Item.DISABLE_ADS, "Reklamalarni o'chirish", disableAds))
+        items.add(uCheck(Item.SAVE_DELETED, "O'chirilgan xabarlarni saqlash", saveDeletedMessages))
+        items.add(uCheck(Item.SAVE_EDITED, "Tahrirlash tarixini saqlash", saveMessagesHistory))
+        items.add(uCheck(Item.SAVE_READ_DATE, "O'qilgan sanani saqlash", saveReadDate))
+        items.add(uCheck(Item.SAVE_LOCAL_ONLINE, "Oxirgi kirishni lokal saqlash", saveLocalOnline))
+        items.add(uCheck(Item.SEMI_TRANSPARENT_DELETED, "Yarim-shaffof o'chirilgan xabarlar", semiTransparentDeletedMessages))
+        items.add(uCheck(Item.SHOW_SCREENSHOT, "Skrinshot holatini ko'rsatish", showScreenshot))
+        items.add(uCheck(Item.HIDE_PHONE, "Telefon raqamini yashirish", hidePhoneNumber))
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader("Tezlik va Tarmoq"))
-        items.add(uCheck(Item.DOWNLOAD_BOOST, "Yuklab olishni tezlashtirish (4x)", ExteraConfig.downloadSpeedBoost >= 2))
-        items.add(uCheck(Item.UPLOAD_BOOST, "Yuklashni tezlashtirish", ExteraConfig.uploadSpeedBoost))
-        items.add(uCheck(Item.KEEP_ALIVE, "Doimiy Push (Keep Alive)", AyuConfig.keepAliveService))
-        items.add(uCheck(Item.NO_NOTIFICATION_DELAY, "Bildirishnoma kechikishini o'chirish", ExteraConfig.disableNotificationDelay))
-        items.add(uCheck(Item.FORCE_DOWNLOAD_BUTTON, "Barcha videolarga yuklash tugmasi", AyuConfig.forceShowDownloadButtons))
-        items.add(uCheck(Item.FILTER_ZALGO, "Zalgo matn filtri", ExteraConfig.filterZalgo))
+        items.add(uCheck(Item.DOWNLOAD_BOOST, "Yuklab olishni tezlashtirish (4x)", downloadSpeedBoost >= 2))
+        items.add(uCheck(Item.UPLOAD_BOOST, "Yuklashni tezlashtirish", uploadSpeedBoost))
+        items.add(uCheck(Item.KEEP_ALIVE, "Doimiy Push (Keep Alive)", keepAliveService))
+        items.add(uCheck(Item.NO_NOTIFICATION_DELAY, "Bildirishnoma kechikishini o'chirish", disableNotificationDelay))
+        items.add(uCheck(Item.FORCE_DOWNLOAD_BUTTON, "Barcha videolarga yuklash tugmasi", forceShowDownloadButtons))
+        items.add(uCheck(Item.FILTER_ZALGO, "Zalgo matn filtri", filterZalgo))
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader("Interfeys va Chatlar"))
-        items.add(uCheck(Item.EXACT_NUMBERS, "Aniq raqamlar", ExteraConfig.disableNumberRounding))
-        items.add(uCheck(Item.TIME_WITH_SECONDS, "Vaqtni soniya bilan ko'rsatish", ExteraConfig.formatTimeWithSeconds))
-        items.add(uCheck(Item.NEW_SETTINGS_STYLE, "Yangi sozlamalar dizayni", ExteraConfig.newSettingsStyle))
-        items.add(uCheck(Item.NEW_CHAT_HEADER, "Yangi chat sarlavhasi", ExteraConfig.newChatHeaderStyle))
-        items.add(uCheck(Item.NEW_NAV_BAR, "Yangi pastki navigatsiya", ExteraConfig.newNavigationBarStyle))
-        items.add(uCheck(Item.NEW_PLAYER, "Yangi pleyer dizayni", ExteraConfig.newPlayerStyle))
-        items.add(uCheck(Item.PLAYER_COVER_COLORS, "Pleyerda albom rangi", ExteraConfig.playerCoverColors))
-        items.add(uCheck(Item.NEW_SWITCH, "Yangi tugmalar uslubi", ExteraConfig.newSwitchStyle))
-        items.add(uCheck(Item.NEW_LOADING, "Yangi yuklanish animatsiyasi", ExteraConfig.newLoadingStyle))
-        items.add(uCheck(Item.MINI_AVATARS, "Xabar yonida mini-avatarlar", ExteraConfig.senderMiniAvatars))
-        items.add(uCheck(Item.CENTER_TITLE, "Sarlavhani markazga qo'yish", ExteraConfig.centerTitle))
-        items.add(uCheck(Item.FORCE_SNOW, "Qor yog'ishi effekti", ExteraConfig.forceSnow))
-        items.add(uCheck(Item.HIDE_STORIES, "Istoriyalarni yashirish", ExteraConfig.hideStories))
-        items.add(uCheck(Item.HIDE_ARCHIVE, "Arxiv papkasini yashirish", ExteraConfig.hideArchiveFolder))
-        items.add(uCheck(Item.HIDE_SEARCH_BAR, "Qidiruv panelini yashirish", ExteraConfig.hideDialogsSearchBar))
-        items.add(uCheck(Item.IN_APP_VIBRATION, "Ilova ichida tebranish", ExteraConfig.inAppVibration))
-        items.add(uCheck(Item.LYRICS_ONLINE, "Qo'shiq matni (Lyrics)", ExteraConfig.lyricsOnline))
+        items.add(uCheck(Item.EXACT_NUMBERS, "Aniq raqamlar", disableNumberRounding))
+        items.add(uCheck(Item.TIME_WITH_SECONDS, "Vaqtni soniya bilan ko'rsatish", formatTimeWithSeconds))
+        items.add(uCheck(Item.NEW_SETTINGS_STYLE, "Yangi sozlamalar dizayni", newSettingsStyle))
+        items.add(uCheck(Item.NEW_CHAT_HEADER, "Yangi chat sarlavhasi", newChatHeaderStyle))
+        items.add(uCheck(Item.NEW_NAV_BAR, "Yangi pastki navigatsiya", newNavigationBarStyle))
+        items.add(uCheck(Item.NEW_PLAYER, "Yangi pleyer dizayni", newPlayerStyle))
+        items.add(uCheck(Item.PLAYER_COVER_COLORS, "Pleyerda albom rangi", playerCoverColors))
+        items.add(uCheck(Item.NEW_SWITCH, "Yangi tugmalar uslubi", newSwitchStyle))
+        items.add(uCheck(Item.NEW_LOADING, "Yangi yuklanish animatsiyasi", newLoadingStyle))
+        items.add(uCheck(Item.MINI_AVATARS, "Xabar yonida mini-avatarlar", senderMiniAvatars))
+        items.add(uCheck(Item.CENTER_TITLE, "Sarlavhani markazga qo'yish", centerTitle))
+        items.add(uCheck(Item.FORCE_SNOW, "Qor yog'ishi effekti", forceSnow))
+        items.add(uCheck(Item.HIDE_STORIES, "Istoriyalarni yashirish", hideStories))
+        items.add(uCheck(Item.HIDE_ARCHIVE, "Arxiv papkasini yashirish", hideArchiveFolder))
+        items.add(uCheck(Item.HIDE_SEARCH_BAR, "Qidiruv panelini yashirish", hideDialogsSearchBar))
+        items.add(uCheck(Item.IN_APP_VIBRATION, "Ilova ichida tebranish", inAppVibration))
+        items.add(uCheck(Item.LYRICS_ONLINE, "Qo'shiq matni (Lyrics)", lyricsOnline))
         items.add(uCheck(Item.AUTO_CACHE_500, "Avtomatik kesh tozalash (500 MB)", prefs().getBoolean("auto_cache_500", true)))
         items.add(UItem.asShadow())
 
@@ -132,54 +132,54 @@ class AktivedFunctionsActivity : BasePreferencesActivity() {
             Item.ADMIN_DIAGNOSTICS -> showDiagnostics()
             Item.ADMIN_CLEAR_CACHE -> clearCache()
             Item.LOCAL_PREMIUM -> {
-                AyuConfig.localPremium = !AyuConfig.localPremium
-                AyuConfig.sawLocalPremiumAlert = true
+                localPremium = !localPremium
+                sawLocalPremiumAlert = true
                 notifyUi()
             }
             Item.BOT_TOKEN_REVEAL -> {
                 val next = !prefs().getBoolean("bot_token_reveal", true)
                 prefs().edit().putBoolean("bot_token_reveal", next).apply()
             }
-            Item.DISABLE_ADS -> AyuConfig.disableAds = !AyuConfig.disableAds
-            Item.SAVE_DELETED -> AyuConfig.saveDeletedMessages = !AyuConfig.saveDeletedMessages
-            Item.SAVE_EDITED -> AyuConfig.saveMessagesHistory = !AyuConfig.saveMessagesHistory
-            Item.SAVE_READ_DATE -> AyuConfig.saveReadDate = !AyuConfig.saveReadDate
-            Item.SAVE_LOCAL_ONLINE -> AyuConfig.saveLocalOnline = !AyuConfig.saveLocalOnline
-            Item.SEMI_TRANSPARENT_DELETED -> AyuConfig.semiTransparentDeletedMessages = !AyuConfig.semiTransparentDeletedMessages
-            Item.SHOW_SCREENSHOT -> AyuConfig.showScreenshot = !AyuConfig.showScreenshot
+            Item.DISABLE_ADS -> disableAds = !disableAds
+            Item.SAVE_DELETED -> saveDeletedMessages = !saveDeletedMessages
+            Item.SAVE_EDITED -> saveMessagesHistory = !saveMessagesHistory
+            Item.SAVE_READ_DATE -> saveReadDate = !saveReadDate
+            Item.SAVE_LOCAL_ONLINE -> saveLocalOnline = !saveLocalOnline
+            Item.SEMI_TRANSPARENT_DELETED -> semiTransparentDeletedMessages = !semiTransparentDeletedMessages
+            Item.SHOW_SCREENSHOT -> showScreenshot = !showScreenshot
             Item.HIDE_PHONE -> {
-                ExteraConfig.hidePhoneNumber = !ExteraConfig.hidePhoneNumber
+                hidePhoneNumber = !hidePhoneNumber
                 notifyUi()
             }
-            Item.DOWNLOAD_BOOST -> ExteraConfig.downloadSpeedBoost = if (ExteraConfig.downloadSpeedBoost >= 2) 0 else 2
-            Item.UPLOAD_BOOST -> ExteraConfig.uploadSpeedBoost = !ExteraConfig.uploadSpeedBoost
-            Item.KEEP_ALIVE -> AyuConfig.keepAliveService = !AyuConfig.keepAliveService
-            Item.NO_NOTIFICATION_DELAY -> ExteraConfig.disableNotificationDelay = !ExteraConfig.disableNotificationDelay
-            Item.FORCE_DOWNLOAD_BUTTON -> AyuConfig.forceShowDownloadButtons = !AyuConfig.forceShowDownloadButtons
-            Item.FILTER_ZALGO -> ExteraConfig.filterZalgo = !ExteraConfig.filterZalgo
+            Item.DOWNLOAD_BOOST -> downloadSpeedBoost = if (downloadSpeedBoost >= 2) 0 else 2
+            Item.UPLOAD_BOOST -> uploadSpeedBoost = !uploadSpeedBoost
+            Item.KEEP_ALIVE -> keepAliveService = !keepAliveService
+            Item.NO_NOTIFICATION_DELAY -> disableNotificationDelay = !disableNotificationDelay
+            Item.FORCE_DOWNLOAD_BUTTON -> forceShowDownloadButtons = !forceShowDownloadButtons
+            Item.FILTER_ZALGO -> filterZalgo = !filterZalgo
             Item.EXACT_NUMBERS -> {
-                ExteraConfig.disableNumberRounding = !ExteraConfig.disableNumberRounding
+                disableNumberRounding = !disableNumberRounding
                 notifyUi()
             }
             Item.TIME_WITH_SECONDS -> {
-                ExteraConfig.formatTimeWithSeconds = !ExteraConfig.formatTimeWithSeconds
+                formatTimeWithSeconds = !formatTimeWithSeconds
                 notifyUi()
             }
-            Item.NEW_SETTINGS_STYLE -> ExteraConfig.newSettingsStyle = !ExteraConfig.newSettingsStyle
-            Item.NEW_CHAT_HEADER -> ExteraConfig.newChatHeaderStyle = !ExteraConfig.newChatHeaderStyle
-            Item.NEW_NAV_BAR -> ExteraConfig.newNavigationBarStyle = !ExteraConfig.newNavigationBarStyle
-            Item.NEW_PLAYER -> ExteraConfig.newPlayerStyle = !ExteraConfig.newPlayerStyle
-            Item.PLAYER_COVER_COLORS -> ExteraConfig.playerCoverColors = !ExteraConfig.playerCoverColors
-            Item.NEW_SWITCH -> ExteraConfig.newSwitchStyle = !ExteraConfig.newSwitchStyle
-            Item.NEW_LOADING -> ExteraConfig.newLoadingStyle = !ExteraConfig.newLoadingStyle
-            Item.MINI_AVATARS -> ExteraConfig.senderMiniAvatars = !ExteraConfig.senderMiniAvatars
-            Item.CENTER_TITLE -> ExteraConfig.centerTitle = !ExteraConfig.centerTitle
-            Item.FORCE_SNOW -> ExteraConfig.forceSnow = !ExteraConfig.forceSnow
-            Item.HIDE_STORIES -> ExteraConfig.hideStories = !ExteraConfig.hideStories
-            Item.HIDE_ARCHIVE -> ExteraConfig.hideArchiveFolder = !ExteraConfig.hideArchiveFolder
-            Item.HIDE_SEARCH_BAR -> ExteraConfig.hideDialogsSearchBar = !ExteraConfig.hideDialogsSearchBar
-            Item.IN_APP_VIBRATION -> ExteraConfig.inAppVibration = !ExteraConfig.inAppVibration
-            Item.LYRICS_ONLINE -> ExteraConfig.lyricsOnline = !ExteraConfig.lyricsOnline
+            Item.NEW_SETTINGS_STYLE -> newSettingsStyle = !newSettingsStyle
+            Item.NEW_CHAT_HEADER -> newChatHeaderStyle = !newChatHeaderStyle
+            Item.NEW_NAV_BAR -> newNavigationBarStyle = !newNavigationBarStyle
+            Item.NEW_PLAYER -> newPlayerStyle = !newPlayerStyle
+            Item.PLAYER_COVER_COLORS -> playerCoverColors = !playerCoverColors
+            Item.NEW_SWITCH -> newSwitchStyle = !newSwitchStyle
+            Item.NEW_LOADING -> newLoadingStyle = !newLoadingStyle
+            Item.MINI_AVATARS -> senderMiniAvatars = !senderMiniAvatars
+            Item.CENTER_TITLE -> centerTitle = !centerTitle
+            Item.FORCE_SNOW -> forceSnow = !forceSnow
+            Item.HIDE_STORIES -> hideStories = !hideStories
+            Item.HIDE_ARCHIVE -> hideArchiveFolder = !hideArchiveFolder
+            Item.HIDE_SEARCH_BAR -> hideDialogsSearchBar = !hideDialogsSearchBar
+            Item.IN_APP_VIBRATION -> inAppVibration = !inAppVibration
+            Item.LYRICS_ONLINE -> lyricsOnline = !lyricsOnline
             Item.AUTO_CACHE_500 -> {
                 val next = !prefs().getBoolean("auto_cache_500", true)
                 prefs().edit().putBoolean("auto_cache_500", next).apply()
@@ -199,7 +199,7 @@ class AktivedFunctionsActivity : BasePreferencesActivity() {
         val uid = userConfig?.currentUser?.id ?: 0L
         val msg = "Akkaunt ID: $uid\n" +
             "Faol akkauntlar (shu qurilma): ${UserConfig.getActivatedAccountsCount()}\n" +
-            "Lokal Premium: ${if (AyuConfig.localPremium) "Yoqilgan" else "O'chiq"}\n" +
+            "Lokal Premium: ${if (localPremium) "Yoqilgan" else "O'chiq"}\n" +
             "RAM: $freeMb MB / $totalMb MB\n" +
             "Versiya: AktivedGram v13.5.0"
         AlertDialog.Builder(ctx)
